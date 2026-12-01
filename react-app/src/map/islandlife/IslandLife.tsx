@@ -59,6 +59,10 @@ const PULSE_ROOM = 40
 const PERSON_M = 1.7
 /** Longest frame the simulation takes in one go, seconds. */
 const MAX_DT = 0.1
+/** How close two walkers come before stepping aside, in world units (about 1.5 m). */
+const PERSONAL = 0.045
+/** Each walker's eased sidestep (s, u), kept between frames. */
+const dodges = new WeakMap<object, [number, number]>()
 /** Streets, paths and courts are drawn this far above the ground (city/City.tsx), so whoever is on one stands on it. */
 const ROAD_LIFT = 0.1
 /** How high the surface underfoot at world (x, z) stands above the ground: a street's, a path's, or none. */
@@ -311,10 +315,50 @@ export function IslandLife({
     let n = 0
     const queued = new Map<object, number>()
     LINES.forEach((_, i) => sim.queueAt(i).forEach((p, k) => queued.set(p, k)))
+    // walkers keep their distance: each steps aside from anyone closer than PERSONAL
+    // (separation steering, as in boids), eased so nobody jumps
+    const grid = new Map<string, typeof sim.people>()
+    for (const p of sim.people) {
+      if (p.doing !== 'walk') continue
+      const key = `${Math.floor(p.s / PERSONAL)},${Math.floor(p.u / PERSONAL)}`
+      const cell = grid.get(key)
+      if (cell) cell.push(p)
+      else grid.set(key, [p])
+    }
+    for (const p of sim.people) {
+      if (p.doing !== 'walk') {
+        dodges.delete(p)
+        continue
+      }
+      let ps = 0
+      let pu = 0
+      const ci = Math.floor(p.s / PERSONAL)
+      const cj = Math.floor(p.u / PERSONAL)
+      for (let di = -1; di <= 1; di++)
+        for (let dj = -1; dj <= 1; dj++)
+          for (const q of grid.get(`${ci + di},${cj + dj}`) ?? []) {
+            if (q === p) continue
+            const ds = p.s - q.s
+            const du = p.u - q.u
+            const d = Math.hypot(ds, du)
+            if (d >= PERSONAL) continue
+            const w = (PERSONAL - d) / PERSONAL
+            // straight on top of each other: split sideways by who is who
+            if (d < 1e-6) pu += (p.seed > q.seed ? 1 : -1) * w
+            else {
+              ps += (ds / d) * w
+              pu += (du / d) * w
+            }
+          }
+      const prev = dodges.get(p) ?? [0, 0]
+      const k = Math.min(1, dt * 4)
+      dodges.set(p, [prev[0] + (ps * PERSONAL * 0.6 - prev[0]) * k, prev[1] + (pu * PERSONAL * 0.6 - prev[1]) * k])
+    }
     for (const p of sim.people) {
       if (p.doing !== 'walk' && p.doing !== 'park' && p.doing !== 'queue') continue
-      let s = p.s
-      let u = p.u
+      const dodge = dodges.get(p)
+      let s = p.s + (dodge ? dodge[0] : 0)
+      let u = p.u + (dodge ? dodge[1] : 0)
       if (p.doing === 'queue') {
         // a crowd round the station door, filling outward
         const k = queued.get(p) ?? 0

@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useSyncExternalStore } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { grassRange, shapeKey, type TerrainParams } from './noise'
 import { snapVoxelX, snapVoxelZ, snapHeightToVoxelGrid } from './VoxelTerrain'
@@ -18,6 +18,7 @@ import { islandWeight, islandWiden, urbanWeight } from './world/region'
 // share of the trees that survive in the built-up city, as street and park trees
 const STREET_TREES = 0.08
 import { ratios } from './scale'
+import { islandGroundVersion, onIslandGround, onRibbon } from './islandlife/streets'
 
 /**
  * The forest layer of the map. The work is done by the modules in ./trees:
@@ -84,15 +85,19 @@ export function Props({
   // trees; Roosevelt Island keeps its trees.
   const [grassLo, grassHi] = grassRange(params)
   const widen = islandWiden(params)
+  // no tree grows in the island's streets, paths or courts once they are laid
+  const groundVersion = useSyncExternalStore(onIslandGround, islandGroundVersion)
   const visible = useMemo(
     () =>
       trees.filter((t) => {
         if (t.h < grassLo || t.h > grassHi) return false
         const [x, , z] = t.pos
+        if (onRibbon(x, z)) return false
         const built = grass.paving * urbanWeight(x, z, grass.cityReach) * (1 - islandWeight(x, z, widen))
         return built < 0.5 || hash01(t.seed, 9) < STREET_TREES
       }),
-    [trees, grassLo, grassHi, grass.paving, grass.cityReach, widen],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [trees, grassLo, grassHi, grass.paving, grass.cityReach, widen, groundVersion],
   )
   // The sea level moves every frame on the climate timeline, but the trees it
   // picks only change when one crosses the grass band. Keep the same array until

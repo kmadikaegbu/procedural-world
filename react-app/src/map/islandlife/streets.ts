@@ -295,7 +295,11 @@ export function streetWalk(a: P, b: P, side: number): P[] | null {
   if (!net) return null
   const line = centreLine(net, a, b, false)
   if (!line) return null
-  return [a, ...offset(line, Math.sign(side || 1) * PAVEMENT), b]
+  // each walk keeps to its own line across the pavement (0.38–0.48 of the width),
+  // so people walking the same way are side by side, not stacked on one line
+  const h = Math.sin(a[0] * 12.9898 + a[1] * 78.233 + b[0] * 37.719 + b[1] * 4.581) * 43758.5453
+  const spread = (h - Math.floor(h) - 0.5) * 0.1
+  return [a, ...offset(line, Math.sign(side || 1) * (PAVEMENT + spread)), b]
 }
 
 // --- what's underfoot ------------------------------------------------------------------
@@ -306,6 +310,17 @@ const CELL = 0.5
 const cellKey = (i: number, j: number) => (i + 4096) * 8192 + (j + 4096)
 
 /** Hand over the map's ribbons (city/layout.ts getCity().roads); those near the island are kept. */
+let groundVersion = 0
+const groundListeners = new Set<() => void>()
+/** For useSyncExternalStore: changes each time the island's roads are indexed. */
+export const islandGroundVersion = () => groundVersion
+export function onIslandGround(f: () => void) {
+  groundListeners.add(f)
+  return () => {
+    groundListeners.delete(f)
+  }
+}
+
 export function setIslandGround(roads: Road[], near: (x: number, z: number) => boolean) {
   if (under && under.roads === roads) return
   const cells = new Map<number, Road[]>()
@@ -321,6 +336,8 @@ export function setIslandGround(roads: Road[], near: (x: number, z: number) => b
       }
   }
   under = { cells, roads }
+  groundVersion++
+  queueMicrotask(() => groundListeners.forEach((f) => f()))
 }
 
 /**

@@ -1,4 +1,4 @@
-import { ISLAND_LIFE_DEFAULTS, ROLE_INFO, TRASH_COLOR, type IslandLifeSettings } from './settings'
+import { ISLAND_LIFE_DEFAULTS, REAL_TIME, ROLE_INFO, TRASH_COLOR, type IslandLifeSettings } from './settings'
 import { ROLES, type IslandLifeStats } from './sim'
 import { clockText, jumpTo, MOMENTS } from './clock'
 import { TOWN_OPENS } from './places'
@@ -80,10 +80,14 @@ export function IslandLifePanel({
         </>
       )}
 
-      <label className="row" title="Simulated minutes that pass each second. At 3, a day takes 8 minutes.">
+      <label className="row" title="Simulated minutes that pass each second. At 3, a day takes 8 minutes; at real time people walk and cars drive at their true speed.">
         <span>Minutes / s</span>
         <input type="range" min={0.5} max={30} step={0.5} value={settings.speed} onChange={(e) => setSettings((s) => ({ ...s, speed: Number(e.target.value) }))} />
-        <em>{settings.speed}</em>
+        <em>{settings.speed === REAL_TIME ? 'real' : settings.speed}</em>
+      </label>
+      <label className="row" title="Run the island at its real pace: one simulated second each second, so people walk and cars drive at their true speeds.">
+        <span>Real time</span>
+        <input type="checkbox" checked={settings.speed === REAL_TIME} onChange={(e) => setSettings((s) => ({ ...s, speed: e.target.checked ? REAL_TIME : ISLAND_LIFE_DEFAULTS.speed }))} />
       </label>
       <label className="row" title="How much a person may be enlarged when far from the camera, so they stay visible. Up close they are drawn at their true height beside the buildings and trees. 1 = never enlarged.">
         <span>Size ×</span>

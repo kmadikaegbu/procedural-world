@@ -20,6 +20,9 @@ export interface IslandLifeSettings {
   roleColors: boolean
 }
 
+/** The speed at which the island runs at its real pace: one simulated minute a minute. */
+export const REAL_TIME = 1 / 60
+
 export const ISLAND_LIFE_DEFAULTS: IslandLifeSettings = {
   show: true,
   speed: 3,

@@ -5,6 +5,7 @@
  * the animal leaves or dies, it moves on to the nearest one of the same kind.
  */
 
+import { drawnGroundAt } from '../drawnGround'
 import { useEffect, useRef, type RefObject } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { Vector3 } from 'three'
@@ -91,7 +92,7 @@ export function FollowCam({
       return
     }
 
-    want.current.set(a.x, a.y + (species === 'bird' ? 0 : 0.05), a.z)
+    want.current.set(a.x, species === 'bird' ? a.y : (drawnGroundAt(a.x, a.z) ?? a.y) + 0.05, a.z)
     if (fresh.current) {
       // fly in: keep the way the camera faces, but look down at it from close by
       fresh.current = false

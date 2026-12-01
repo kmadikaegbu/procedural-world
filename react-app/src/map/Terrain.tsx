@@ -10,6 +10,7 @@ import { WEATHER_DEFAULTS, type WeatherParams } from '../weather/presets'
 import { greenAt, islandWeight, islandWiden } from './world/region'
 import { axisLines } from './world/grid'
 import { GroundCollider } from './GroundCollider'
+import { setDrawnGround } from './drawnGround'
 import { DETAIL_HALF, WORLD } from './world/shore'
 
 export { MAP_SIZE }
@@ -66,7 +67,7 @@ export function Terrain({
   // ground — but NOT on sea level, which only changes colours. (The climate
   // timeline changes sea level every frame; rebuilding ~160,000 vertices for
   // that would stall it.)
-  const { geometry, ys, island } = useMemo(() => {
+  const { geometry, ys, island, xs, zs } = useMemo(() => {
     const segments = Math.round(THREE.MathUtils.clamp(params.resolution, 8, 400))
     const low = quality === 'low'
     const fine = low ? 3 : MAP_SIZE / segments
@@ -120,10 +121,15 @@ export function Terrain({
     geo.setIndex(new THREE.BufferAttribute(index, 1))
     geo.computeVertexNormals() // fix lighting after displacing vertices
     geo.computeBoundingSphere()
-    return { geometry: geo, ys, island }
+    return { geometry: geo, ys, island, xs, zs }
     // sea level is deliberately absent — see above
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [quality, params.resolution, ...shapeKey(params)])
+  // the animals stand on these triangles, not on the height formula (drawnGround.ts)
+  useLayoutEffect(() => {
+    setDrawnGround({ xs, zs, ys })
+    return () => setDrawnGround(null)
+  }, [xs, zs, ys])
 
   // free the old geometry when the shape changes
   useEffect(() => () => geometry.dispose(), [geometry])

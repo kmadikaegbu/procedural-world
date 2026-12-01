@@ -33,6 +33,7 @@ import {
 import type { Season } from '../trees/seasons'
 import { WEATHER_DEFAULTS, type WeatherParams } from '../../weather/presets'
 import type { WildlifeSettings } from './settings'
+import { drawnGroundAt } from '../drawnGround'
 
 /**
  * Animals nearer the camera than this (world units) are drawn at their true size
@@ -428,6 +429,9 @@ export function Wildlife({
     let coneCount = 0
     const coneMesh = cones.current
 
+    // stand on the ground as drawn: the mesh's triangles, which sit above the height
+    // formula in hollows, so a deer or fox at the formula's height would sink from view
+    const standY = (a: Agent) => (a.species === 'bird' ? a.y : (drawnGroundAt(a.x, a.z) ?? a.y))
     // fawns are smaller than grown deer
     const drawnSize = (a: Agent) =>
       sizeOf(a.species) *
@@ -452,7 +456,7 @@ export function Wildlife({
     }
     const aimCone = (a: Agent) => {
       if (coneMesh && settings.showStates && a.species === 'fox' && a.state !== 'leaving') {
-        mat.compose(pos.set(a.x, a.y + 0.15, a.z), rot, scl.set(FOX.sight, 1, FOX.sight))
+        mat.compose(pos.set(a.x, standY(a) + 0.15, a.z), rot, scl.set(FOX.sight, 1, FOX.sight))
         coneMesh.setMatrixAt(coneCount++, mat)
       }
     }
@@ -494,7 +498,7 @@ export function Wildlife({
 
       rot.setFromAxisAngle(up, a.heading)
       lean(a)
-      mat.compose(pos.set(a.x, a.y, a.z), rot, scl.set(s, s, s))
+      mat.compose(pos.set(a.x, standY(a), a.z), rot, scl.set(s, s, s))
       mesh.setMatrixAt(k, mat)
       colour(mesh, k, a)
       aimCone(a)
@@ -556,7 +560,7 @@ export function Wildlife({
       const move = BODIES[a.species].getAttribute('aMove') as InstancedBufferAttribute
       move.setXY(k, a.species === 'bird' ? -1 : gaitFor(a.speed), look)
 
-      mat.compose(pos.set(a.x, a.y, a.z), rot, scl.set(s, s, s))
+      mat.compose(pos.set(a.x, standY(a), a.z), rot, scl.set(s, s, s))
       mesh.setMatrixAt(k, mat)
       colour(mesh, k, a)
       aimCone(a)
@@ -572,7 +576,7 @@ export function Wildlife({
           if (age > TRACK_LIFE) continue
           const size = sizeOf(t.species) * boostAt(t.x, t.y, t.z) * 0.07 * (1 - age / TRACK_LIFE)
           rot.setFromAxisAngle(up, t.heading)
-          mat.compose(pos.set(t.x, t.y + 0.03, t.z), rot, scl.set(size * 0.55, 1, size))
+          mat.compose(pos.set(t.x, (drawnGroundAt(t.x, t.z) ?? t.y) + 0.03, t.z), rot, scl.set(size * 0.55, 1, size))
           pm.setMatrixAt(n++, mat)
         }
       }

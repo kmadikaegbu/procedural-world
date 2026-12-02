@@ -303,6 +303,19 @@ the middle closes.
   - a fox wanders, hunts when hungry and it sees a deer inside its cone of
     vision, eats, rests, and starves if it goes too long without food;
   - well-fed foxes raise kits.
+- **Each state sets a target speed:** a hungry fox that spots a deer first
+  *stalks* it, creeping at 0.7 units/s. Within 7 units, or once the deer
+  bolts, it *hunts*, sprinting at 5.2.
+- **Speed and turning are rate-limited:** the actual speed moves toward that
+  target by at most 2.5 units/s² when speeding up and 7 when braking, so a
+  fox eases from a walk into a sprint over about a second and a half and
+  stops quickly. Turning is capped too, at 4.5 rad/s in a chase and 3
+  otherwise, so it curves after a deer instead of snapping round. Slopes and
+  sharp turns lower the target speed.
+- **The gait follows the real speed:** the animation switches from walk to
+  gallop by how fast the animal is moving, not by its state, and plays at
+  speed ÷ stride length, so the feet keep pace with the ground and don't
+  slide.
 - **Habitat:** a grid marks land as wild or paved, using the same rule that
   clears the trees.
   - A breadth-first search from every wild cell gives each cell a step

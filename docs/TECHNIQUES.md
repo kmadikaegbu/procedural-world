@@ -95,7 +95,7 @@ per-vertex colours.
 | L-systems and turtle graphics | Aristid Lindenmayer; Prusinkiewicz and Lindenmayer, *The Algorithmic Beauty of Plants* (1990) | Trees |
 | Gerstner waves | Franz Gerstner (1802), as used in real-time water rendering | The sea |
 | Exact distance transform | Felzenszwalb and Huttenlocher, *Distance Transforms of Sampled Functions* (2012) | Distance to the coast |
-| Boids | Craig Reynolds, *Flocks, Herds, and Schools* (1987) | Bird flocks |
+| Boids | Craig Reynolds, *Flocks, Herds, and Schools* (1987) | Bird flocks; people stepping aside for each other |
 | Units, agents, paths and resources | Stone Librande's SimCity design diagrams (Class 09) | Roosevelt Island's city simulation |
 | Dijkstra's shortest path | Edsger Dijkstra (1959) | Finding routes on the island's streets |
 | Mulberry32 | A small public-domain random number generator | Reproducible randomness |
@@ -349,7 +349,18 @@ SimCity diagrams:
   graph.
   - Dijkstra's algorithm finds each trip's route.
   - Cars and buses keep to the right-hand lane.
-  - People walk the pavements and footpaths.
+  - People walk the pavements and footpaths. Each walk keeps to its own lane
+    across the pavement (38–48% of the street's width), and to one side of
+    the street.
+- **Not walking into each other:** people step aside with the *separation*
+  rule from Reynolds' boids.
+  - Anyone within about 1.5 m of a person pushes them away, harder the
+    closer they are. Two people on exactly the same spot split sideways.
+  - The step aside is eased in over a fraction of a second, so nobody jumps,
+    and it moves only where a person is drawn, not their route.
+  - A spatial hash grid, with cells the size of that personal space, means
+    each person checks only the nine cells around them, not everyone on the
+    island.
 - **Vehicles and timetables:** the Tram, subway and bus run on timetables and
   carry a limited number each trip, so queues build at the rush hours. Cars
   come over the bridge, more of them at the rush hours.

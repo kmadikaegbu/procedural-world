@@ -35,19 +35,17 @@ each feature worked. What I didn't have was a reason for any of it.
 ## 2. The mid-term review
 
 At the mid-term I presented the project to a panel, and on Oct 25 my professor
-sent me written feedback against the course rubric. It was hard to read. The
-strongest comments were about the design side of the work:
+sent me the rubric. It was hard to read:
 
-- I hadn't shown which existing work I was responding to, or analysed the
-  references I did use.
-- My sources weren't visibly transformed into something of my own.
-- The look of the world didn't seem chosen for a conceptual reason.
-- The idea hadn't grown much beyond its first premise, and I had no clear
-  stance on the issues the work touches.
-- There was little evidence of research, or of a test, iterate and refine loop.
-
-The feedback did recognise my effort and my willingness to take criticism, but
-asked for more reflection on what wasn't working.
+| Area | Rating |
+| --- | --- |
+| Use of precedents | Poor |
+| Transformation of precedents | Poor |
+| Aesthetic intentionality | Poor |
+| Conceptual goals, development and execution | Fair |
+| Design position | Fair |
+| Research ability and methodology | Fair |
+| Self-critical of project | Good |
 
 The message was clear once I sat with it. My world was technically impressive,
 but it was a list of features, not an argument. I hadn't shown whose work I was
@@ -59,6 +57,12 @@ I'll be honest that my first reaction was disappointment. But it also made
 sense. Precedents and a design position are habits that design students learn
 in their first year, and I'd never been taught them. That was a gap in what I
 knew, not in what I could do, so I set out to close it.
+
+After the review I met with my professor one-on-one to get feedback
+on where I could improve. He gave me a lot of helpful suggestions, and they
+improved my overall project concept. I went in wanting to understand the
+design marks, not to argue the grade, and I came out with a plan I could act
+on. That meeting is where the changes in the rest of this page started.
 
 ## 3. The biggest change: from recreating an island to telling a story
 
@@ -106,13 +110,13 @@ Each piece of feedback turned into concrete changes:
 
 | Feedback | What I changed |
 | --- | --- |
-| **Show and transform your precedents** | I studied six precedents and wrote down what I took from each and where I went a different way. Each one now shapes something you can see in the app. |
-| **Take a design position** | I wrote a position ("New York's ground is made, not given") and rebuilt the project around it, starting Nov 2. |
-| **Make the look intentional** | I dropped things I couldn't justify. The noise orb went (Oct 25), and Roosevelt Island became flat, as it really is, instead of a noise hill. What stayed has a reason: forest for 1609, the grid at its real 29° angle, real building heights, water rising over the made land. |
-| **Develop the idea further** | The idea grew from one island to four centuries of the whole city, with Roosevelt Island at its centre. |
-| **Show research and iteration** | I grounded the world in real data: NYC's coastline, 422,000 building footprints and street centerlines, census population and the NOAA tide gauge at the Battery. I also began documenting what failed and why, not only what worked (section 6). |
-| **Reflect on what isn't working** | I added a section to the README, "Being honest about the model", that lists what is real, what is estimated and what is made up. |
-| **Support classmates in critiques** | I paid closer attention to classmates' work in critiques. *Wildform* changed how my app introduces itself. |
+| **Use and transformation of precedents** (Poor) | I studied six precedents and wrote down what I took from each and where I went a different way. Each one now shapes something you can see in the app. |
+| **Design position** (Fair) | I wrote a position ("New York's ground is made, not given") and rebuilt the project around it, starting Nov 2. |
+| **Aesthetic intentionality** (Poor) | I dropped things I couldn't justify. The noise orb went (Oct 25), and Roosevelt Island became flat, as it really is, instead of a noise hill. What stayed has a reason: forest for 1609, the grid at its real 29° angle, real building heights, water rising over the made land. |
+| **Conceptual development** (Fair) | The idea grew from one island to four centuries of the whole city, with Roosevelt Island at its centre. |
+| **Research and methodology** (Fair) | I grounded the world in real data: NYC's coastline, 422,000 building footprints and street centerlines, census population and the NOAA tide gauge at the Battery. I also began documenting what failed and why, not only what worked (section 6). |
+| **Self-critique** (Good, but more reflection) | I added a section to the README, "Being honest about the model", that lists what is real, what is estimated and what is made up. |
+| **Supporting classmates** (left blank) | I paid closer attention to classmates' work in critiques. *Wildform* changed how my app introduces itself. |
 
 The procedural techniques didn't go away. They finally had a job. Noise now
 rebuilds the hills that were flattened, agents play the wildlife that retreats

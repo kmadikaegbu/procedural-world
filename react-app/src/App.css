@@ -282,6 +282,26 @@
   border-color: transparent;
 }
 
+.release-tag {
+  margin-top: 2px;
+  font-size: 10px;
+  line-height: 1.4;
+  text-align: center;
+  color: var(--text-dim);
+  opacity: 0.75;
+  font-variant-numeric: tabular-nums;
+}
+
+.release-tag a {
+  color: inherit;
+  text-decoration: underline dotted;
+  text-underline-offset: 2px;
+}
+
+.release-tag a:hover {
+  color: var(--text);
+}
+
 .panel-actions {
   display: flex;
   gap: 8px;

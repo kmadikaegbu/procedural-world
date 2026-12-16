@@ -1,13 +1,14 @@
 {
   "name": "react-app",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "deploy": "npx firebase deploy --only hosting --message \"v$npm_package_version $(git rev-parse --short HEAD)\""
   },
   "dependencies": {
     "@react-three/drei": "^10.7.8",

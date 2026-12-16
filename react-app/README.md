@@ -23,6 +23,7 @@ npm run dev        # http://localhost:5173, hot reload
 | `npm run build` | `tsc -b` type-check, then a production build into `dist/` |
 | `npm run preview` | Serve `dist/` locally to check a production build |
 | `npm run lint` | Run [oxlint](https://oxc.rs) (config: `.oxlintrc.json`) |
+| `npm run deploy` | Build and deploy to Firebase Hosting, labelling the release with its version and commit |
 
 ## Architecture
 
@@ -331,10 +332,37 @@ configured in `.firebaserc` and `firebase.json`). `firebase.json` runs
 ```bash
 npm i -g firebase-tools   # once
 firebase login            # once
-firebase deploy
+npm run deploy
 ```
 
 Live at https://procedural-world-design-app.web.app.
+
+### Release versioning
+
+Every build is stamped with what it was built from, so you can always tell
+which code is live:
+
+- **In the app:** the foot of the side panel shows the release, e.g.
+  `v1.0.0 · ea49bc5 · built Dec 16, 2026`. The commit links to it on GitHub.
+  `+local` after the commit means the build had uncommitted changes, so it
+  doesn't match any commit exactly.
+- **Without opening the app:** https://procedural-world-design-app.web.app/version.json
+  returns the version, commit, whether it was built from uncommitted changes, and the build time.
+- **In the browser console:** the release is logged when the app starts.
+- **In Firebase:** `npm run deploy` labels each deploy in the Hosting release
+  history with its version and commit.
+
+The stamp is made in `vite.config.ts` and read through `src/release.ts`.
+
+To cut a release, commit your changes, raise the version, then deploy:
+
+```bash
+npm version minor --no-git-tag-version   # or patch / major: 1.0.0 → 1.1.0
+git commit -am "Release v1.1.0" && git tag v1.1.0 && git push --follow-tags
+npm run deploy
+```
+
+Use `patch` for fixes, `minor` for new features and `major` for big changes.
 
 ## Known lint warnings
 

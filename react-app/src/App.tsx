@@ -65,6 +65,7 @@ import {
 } from './weather/Weather'
 import type { Precip } from './weather/presets'
 import './App.css'
+import { ReleaseTag } from './ReleaseTag'
 
 type SceneMode = 'map' | 'voxel'
 
@@ -1643,6 +1644,8 @@ function App() {
               Reset view
             </button>
           </div>
+
+          <ReleaseTag />
         </div>
       </div>
     </div>

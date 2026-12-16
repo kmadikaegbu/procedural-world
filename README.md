@@ -16,6 +16,28 @@ world is generated.
 
 ---
 
+## Contents
+
+A guide to the documentation, in the order I'd suggest reading it.
+
+| # | Page | What it contains |
+| --- | --- | --- |
+| 1 | **This README** | The idea, what you'll see in the app, the precedents, and how it's built. Sections: [The idea](#the-idea) · [What you'll see](#what-youll-see) · [Standing on precedents](#standing-on-precedents) · [How it's built](#how-its-built) · [Explore the repository](#explore-the-repository) |
+| 2 | [Learning Journey](docs/LEARNING_JOURNEY.md) | Where I started, what I learned class by class, what went wrong and how I fixed it, and where I ended up |
+| 3 | [Tools and Procedural Techniques](docs/TECHNIQUES.md) | All 18 procedural techniques: the algorithm, its **key parameters** with default values, diagrams of how the layers depend on each other and of the animals' state machines, and screenshots. Also the software, data and references used |
+| 4 | [Debug Layers](docs/DEBUG_LAYERS.md) | The switches that draw each simulation's hidden state on the map (wireframe, noise view, LOD tint, animal states and vision cones, people's roles, queues and trash flows, live counts), with screenshots and what each one caught |
+| 5 | [Project Timeline](<Tutorials/Project Timeline.md>) | Every stage of the app from the first commit, rebuilt and photographed in the same window |
+| 6 | [History and Design Position](<Tutorials/History and Design Position.md>) | The history of New York's made ground and Roosevelt Island, the design argument, and the sources |
+| 7 | [How the World Fits Together](<Tutorials/How the World Fits Together.md>) | How the systems (land, water, biomes, trees, weather, seasons) affect each other |
+| 8 | [Progress log](docs/progress/README.md) | What was built in each class, and a feature log |
+| 9 | [Assets and AI Disclosure](docs/DISCLOSURE.md) | Every downloaded model, dataset and library, the video's music, and how an AI coding assistant was used |
+| 10 | Topic notes | [NYC World](<Tutorials/NYC World.md>) (how the island and the city became one map) · [City Growth](<Tutorials/City Growth.md>) (the city built year by year) · [Roosevelt Island Layout](<Tutorials/Roosevelt Island Layout.md>) (the island laid out from photographs) · [Real-World Scale](<Tutorials/Real-World Scale.md>) (what one world unit means) · [Procedural Water](<Tutorials/Procedural Water.md>) (how the river was built) |
+| 11 | Working notes | [Style Guide](<Style Guide.md>) (palette, lighting, materials) · [Planning](Planning/Planning.md) (decisions and open ideas) · [Analysis](Analysis/Analysis.md) (site research and precedents) · [Checklist](docs/progress/CHECKLIST.md) (assignments outstanding) |
+| 12 | [Tutorials](Tutorials/README.md) | Beginner guides I wrote while learning: Git, React, three.js, building a procedural map |
+| 13 | [Developer guide](react-app/README.md) | Running the app, its scripts and architecture, and deploying to Firebase |
+
+---
+
 ## The idea
 
 > **New York's ground is made, not given.**
@@ -275,6 +297,9 @@ Markdown, so it reads fine on GitHub.
 | Design decisions and research | [Planning](Planning/Planning.md) · [Analysis](Analysis/Analysis.md) |
 | What was built each class | [Progress log](docs/progress/README.md) · [Checklist](docs/progress/CHECKLIST.md) |
 | What I used, and every procedural technique | [Tools and Procedural Techniques](docs/TECHNIQUES.md) |
+| How I kept track of the simulations | [Debug Layers](docs/DEBUG_LAYERS.md) |
+| Where I started and what I learned | [Learning Journey](docs/LEARNING_JOURNEY.md) |
+| Downloaded assets and use of AI | [Assets and AI Disclosure](docs/DISCLOSURE.md) |
 | The code | [`react-app/`](react-app/) |
 
 ```
@@ -283,7 +308,8 @@ procedural-world/
 ├── Tutorials/      guides, the history note, and the project timeline
 ├── Planning/       design decisions and ideas
 ├── Analysis/       site research and technique references
-├── docs/progress/  the per-class progress log
+├── docs/          techniques, debug layers, learning journey, disclosure
+│   └── progress/   the per-class progress log
 ├── Style Guide.md  the visual design system
 └── archive/        earlier class notes, kept for history
 ```

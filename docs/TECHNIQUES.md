@@ -2,7 +2,9 @@
 
 What this project is built with, where its data and models come from, and how
 each part of the world is generated. Every technique links to the code that
-does it.
+does it, and lists its **key parameters** with their default values. Diagrams
+show how the layers depend on each other and how the animals and the island
+simulation decide what to do.
 
 - [What I used](#what-i-used)
   - [Software and libraries](#software-and-libraries)
@@ -11,6 +13,7 @@ does it.
   - [Methods and references](#methods-and-references)
 - [The procedural techniques](#the-procedural-techniques)
   - [At a glance](#at-a-glance)
+  - [How the layers stack](#how-the-layers-stack) (diagram)
   - [1. Seeded randomness](#1-seeded-randomness)
   - [2. Terrain: fractal noise shaped by the real coastline](#2-terrain-fractal-noise-shaped-by-the-real-coastline)
   - [3. Hydraulic erosion](#3-hydraulic-erosion)
@@ -128,6 +131,35 @@ per-vertex colours.
 | 17 | Particles, sky model | Weather | [`weather/`](../react-app/src/weather/) |
 | 18 | Brushes on an edit grid | Sculpting terrain, painting where trees go | [`terraform.ts`](../react-app/src/map/terraform.ts), [`TerraformBrush.tsx`](../react-app/src/map/TerraformBrush.tsx) |
 
+### How the layers stack
+
+Each layer reads the ones above it, so changing one (a new seed, a sculpted
+hill, a later year) flows down to everything that depends on it.
+
+```mermaid
+flowchart TD
+    seed["Seed<br/>(1)"] --> noise["Fractal noise<br/>(2)"]
+    shore["Real shoreline<br/>→ distance field (2)"] --> height
+    noise --> height["Height field"]
+    erosion["Erosion offsets (3)"] --> height
+    edits["Sculpt edits (18)"] --> height
+    height --> mesh["Variable-density mesh (4)"]
+    height --> ground["Grass, soil, paving shader (9)"]
+    height --> water["Water depth, foam (10)"]
+    height --> scatter["Tree scatter (6)"]
+    lsys["L-system species (5)"] --> lod["4 levels of detail (7)"]
+    scatter --> lod
+    year["Year on the timeline"] --> city["Streets and buildings (11, 12, 13)"]
+    city --> paved["Paved land"]
+    paved --> scatter
+    paved --> habitat["Wild habitat"]
+    height --> habitat
+    habitat --> wildlife["Birds, deer, foxes (14, 15)"]
+    city --> island["Roosevelt Island simulation (16, 15)"]
+    year --> sea["Sea level"]
+    sea --> water
+```
+
 ### 1. Seeded randomness
 
 Nothing uses `Math.random()` for the world. A small generator (mulberry32) is
@@ -156,6 +188,26 @@ or editing the ground never reshuffles the trees that weren't affected.
 - **Biomes.** Sand, grass, rock and snow are height bands, measured as a
   fraction of the relief, so the mix stays believable at any setting.
 
+**Key parameters** (defaults; all are sliders in Lab → Terrain):
+
+| Parameter | Default | Effect |
+| --- | --- | --- |
+| Seed | 1 | Which world you get |
+| Amplitude | 4 | Height of the relief |
+| Frequency | 0.035 | Size of the hills: higher means smaller, busier hills |
+| Octaves | 5 | Layers of detail added together |
+| Persistence | 0.5 | How strong each octave is compared with the one before |
+| Lacunarity | 2 (fixed) | Each octave doubles the frequency |
+| Perlin ↔ Cell | 0 | Blend from smooth Perlin hills to cellular, pebbly ones |
+| Ridged | off | Folds the noise into sharp ridges |
+| Redistribute | 1 | Power curve: above 1 flattens valleys and sharpens peaks |
+| Terraces | off | Number of flat steps |
+| Island width | 1 | Widens Roosevelt Island without closing the river channels |
+
+![The grayscale noise view](<../Tutorials/timeline/06-e708b9e-feature.jpg>)
+
+*The noise view, used to see the noise on its own before shaping.*
+
 ### 3. Hydraulic erosion
 
 Thousands of simulated raindrops run downhill over the height field. Each
@@ -168,6 +220,25 @@ drop:
 Half the drops are clustered around Roosevelt Island, where the detail is.
 The result is stored as height *offsets*, so erosion layers on top of the
 noise and can be turned off or redone without changing the noise.
+
+**Key parameters** ([`erosion.ts`](../react-app/src/map/erosion.ts)):
+
+| Parameter | Value | Effect |
+| --- | --- | --- |
+| Drops | Erosion slider × 1,000 (0–100,000) | How much the ground is worn |
+| Inertia | 0.05 | How much a drop keeps its heading instead of following the slope |
+| Capacity | 1.2 | Sediment a drop can carry, per unit of slope × speed × water |
+| Erode rate | 0.08 | How fast a drop picks sediment up |
+| Deposit rate | 0.2 | How fast it drops sediment when over capacity |
+| Evaporation | 0.02 | Water lost each step |
+| Max steps | 48 | How far a drop can run |
+| Brush radius | 2 cells | Spreads each change, which avoids pitting |
+| Max depth | 0.3 × amplitude | Caps how deep erosion can cut |
+| Focus share | 0.5 | Share of drops clustered around Roosevelt Island |
+
+![Hydraulic erosion](<../Tutorials/timeline/08-a0aed0f-feature.jpg>)
+
+*Erosion carving valleys and laying down sediment.*
 
 ### 4. Variable-density mesh
 
@@ -194,6 +265,21 @@ Seasons change leaf colour and how many leaves stay on, without regrowing
 anything. The [developer guide](../react-app/README.md#procedural-trees)
 explains every slider.
 
+**Key parameters** ([`trees/species.ts`](../react-app/src/map/trees/species.ts)):
+
+| Species | Axiom | Generations | Branch angle | Roll between branches |
+| --- | --- | --- | --- | --- |
+| Open | `FFA` | 4 | 34° | 120° |
+| Dense | `FA` | 4 | 40° | 137.5° (the golden angle) |
+| Leaning | `&FA` | 5 | 28° | 100° |
+
+Other sliders (Lab → Props): randomness 0.35, segment length falloff 0.8,
+trunk radius 0.16 with falloff 0.68, 2 branches per node, gravity −0.05.
+
+![L-system trees](<../Tutorials/timeline/09-4624f51-feature.jpg>)
+
+*The three L-system species.*
+
 ### 6. Scattering the forest
 
 Candidate spots cover the map. A tree grows only on the grass band, below a
@@ -203,6 +289,22 @@ field groups trees into *stands*. Each tree's size comes from its stand's age
 and its site, with stunted trees on exposed slopes and tall ones in hollows,
 rather than a dice roll.
 
+**Key parameters** (Lab → Props):
+
+| Parameter | Default | Effect |
+| --- | --- | --- |
+| Count | 6,000 | Trees to place |
+| Spacing | 6 m | Minimum distance between trees |
+| Slope limit | 55° | No trees on steeper ground |
+| Clustering | 1 | How strongly trees group into stands |
+| Scale min / max | 0.3 / 1.15 | Young tree to veteran, as a share of mature height |
+| Tilt | 4° | Random lean |
+| Shapes | 6 | Distinct tree shapes per species |
+
+![The scatter tool](<../Tutorials/timeline/11-04dc417-feature.jpg>)
+
+*Scattering with a painted mask.*
+
 ### 7. Level of detail and instancing
 
 Each tree shape is built at four levels from the same recipe. LOD1 is the
@@ -211,6 +313,15 @@ place. Each frame, every tree picks a level by its distance from the camera.
 A dead band (*hysteresis*) around each threshold stops trees on a boundary
 from flickering. All the trees of one shape and level are drawn in a single
 instanced draw call.
+
+**Key parameters** ([`trees/lod.ts`](../react-app/src/map/trees/lod.ts)): the
+switches to LOD1, LOD2 and LOD3 happen at 45, 85 and 125 units from the camera,
+with a hysteresis of ±8%. The [Debug Layers](DEBUG_LAYERS.md#3-tree-lod-debug-view)
+page shows the debug view used to tune them.
+
+![The LOD debug view](<../Tutorials/timeline/10-705b8e7-feature.jpg>)
+
+*Trees tinted by level, green near to red far.*
 
 ### 8. Ivy: steered growth
 
@@ -224,6 +335,9 @@ small steps, blending five pulls:
 - droop under gravity when there's nothing to hold.
 
 Strands fork now and then and drop leaves as they go.
+
+**Key parameters:** length 70 steps, branching 0.04, gravity 0.5, adhesion 0.7
+(how strongly it hugs a surface), leaf density 0.6.
 
 ### 9. Grass and ground: per-pixel shading
 
@@ -252,6 +366,14 @@ The sea is one flat sheet whose shader adds:
 
 Wind, rain and cloud change all of these. See
 [Procedural Water](<../Tutorials/Procedural Water.md>).
+
+**Key parameters** (Lab → Weather): wave height 0.27 m, choppiness 0.55 (0 is
+rounded swells, 1 sharp peaks), direction 90° (south, along the East River),
+ripples 0.5, clarity 2, foam 0.6, reflection 0.5.
+
+![Procedural water](<../Tutorials/timeline/13-03030d4-feature.jpg>)
+
+*Gerstner waves, depth colour and shore foam.*
 
 ### 11. The city: real data plus a rule-based lost city
 
@@ -326,6 +448,54 @@ the middle closes.
   - The number of animals the land can hold falls as the city paves it, so
     by today the animals retreat to Roosevelt Island.
 
+**The fox and the deer as state machines:**
+
+```mermaid
+stateDiagram-v2
+    direction LR
+    state "Fox" as F {
+        wander --> stalk: hungry and sees a deer
+        stalk --> hunt: within 7 units, or the deer bolts
+        hunt --> eat: catches it
+        hunt --> wander: deer 20 units ahead, or 7 s pass
+        eat --> rest
+        rest --> wander
+    }
+    state "Deer" as D {
+        graze --> alert: alertness above 0.3
+        alert --> flee: alertness above 0.8, or fox within 10
+        graze --> flee: a herd-mate nearby bolts
+        alert --> graze: alertness fades
+        flee --> graze: fox 16 units away and calm
+    }
+```
+
+Both species also have *drink* (walk to the nearest shore when thirsty),
+*displaced* (follow the flow field back to wild land) and *leaving* (shrink
+away when the land can't hold them).
+
+**Key parameters** ([`wildlife/sim.ts`](../react-app/src/map/wildlife/sim.ts);
+speeds in units a second, 1 unit = 33.5 m):
+
+| Animal | Parameter | Value |
+| --- | --- | --- |
+| Birds | Neighbour radius / crowding radius | 12 / 2 |
+| | Alignment / cohesion / separation weights | 0.8 / 0.3 / 6 |
+| | Speed | 4–9 |
+| Deer | Graze / walk / run | 0.2 / 0.8 / 4.5 |
+| | Alertness to freeze / to bolt | 0.3 / 0.8, from sight, scent and hearing |
+| | Bolts regardless within / safe beyond | 10 / 16 |
+| Fox | Walk / stalk / sprint | 1.3 / 0.7 / 5.2 |
+| | Sight / field of view | 14 / 130° |
+| | Pounce distance / gives up at / chase time | 7 / 20 / 7 s |
+| | Hunts when hunger passes / starves after | 0.3 / 50 s |
+| All | Acceleration / braking | 2.5 / 7 per second² |
+| Default numbers | Birds / deer / foxes, when all the land is wild | 140 / 60 / 8 |
+
+![A fox's cone of vision with Show states on](images/debug/wildlife-states.jpg)
+
+*A fox in 1609 with **Show states** on: the pink wedge is its cone of vision.*
+
 ### 15. Animation baked into textures
 
 Rigged models are normally animated on the CPU, one skeleton per animal, and
@@ -367,6 +537,37 @@ SimCity diagrams:
 - **Resources:** trash, made at home and in the hospitals, is sucked through
   the AVAC tubes to the plant. Electricity is counted for each building's
   occupants.
+
+**How the simulation fits together** (after Stone Librande's units, agents,
+paths and resources):
+
+```mermaid
+flowchart LR
+    homes["Homes<br/>(units)"] -- "commuters, children,<br/>retirees (agents)" --> streets["Street graph<br/>(paths, Dijkstra)"]
+    streets --> work["Workplaces, school,<br/>shops, parks (units)"]
+    streets --> stations["Tram · subway · bus<br/>queues and timetables"]
+    stations -- "off the island" --> city["Manhattan and Queens"]
+    city -- "hospital staff,<br/>campus staff, visitors" --> stations
+    homes -- "trash (resource)" --> avac["AVAC tubes"] --> plant["Trash plant"]
+```
+
+**Key parameters** ([`islandlife/`](../react-app/src/map/islandlife/)):
+
+| Parameter | Value |
+| --- | --- |
+| People per agent | 10 (11,722 residents) |
+| Walking speed | 1.3 m/s |
+| Car / bus speed | 25 / 20 km/h |
+| Clock | 3 simulated minutes a second (a day in 8 minutes), or real time |
+| Tram | 110 a trip, every 7 min at rush hour, 15 otherwise |
+| Subway (F train) | 600 a trip, every 6 / 12 min |
+| Bus over the bridge | 60 a trip, every 10 / 20 min |
+| Personal space | 0.045 units (about 1.5 m) |
+| Pavement lane | 38–48% of the street's width from its centre |
+
+![Roosevelt Island at the morning rush with role colours and station queues](images/debug/people-roles-flows.jpg)
+
+*The morning rush with **Colour by role** and **Show flows** on.*
 
 ### 17. Weather
 
